@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Said It? Presidential Quote Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--red:#a4262c;--brass:#b8902f;--paper:#eceff3;--card:#fff;--ok:#2d6a4f;--line:#c9d0db;
+--serif:"Libre Caslon Text",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6}
+header{background:var(--ink);color:#fff;border-bottom:5px solid var(--red)}
+.bar{max-width:880px;margin:0 auto;padding:.9rem 1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-family:var(--ui);font-size:1.2rem;letter-spacing:.02em}
+.bar b{font-size:1.5rem;font-weight:700}
+main{max-width:880px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+h1,h2{font-family:var(--ui);font-weight:700;line-height:1.1;margin:0 0 .5rem}
+h1{font-size:2.6rem}h2{font-size:1.8rem}
+.quote{font-style:italic;font-size:1.45rem;line-height:1.5;margin:0 0 1.5rem;padding:1rem 1.25rem;background:var(--card);border-left:6px solid var(--brass)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.opt{background:var(--card);border:2px solid var(--line);padding:.75rem;cursor:pointer;font:inherit;color:inherit;text-align:center;border-radius:4px}
+.opt:hover,.opt:focus-visible{border-color:var(--ink);outline:none}
+.opt:focus-visible{box-shadow:0 0 0 3px var(--brass)}
+.opt .nm{font-family:var(--ui);font-size:1.35rem;font-weight:700;margin-top:.4rem}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:#e9f4ee}
+.opt.wrong{border-color:var(--red);background:#f9e9ea}
+.pic{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;background:var(--line);display:block;border-radius:2px}
+.ph{display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--brass);font-family:var(--ui);font-weight:700;font-size:3rem}
+.hint{font-family:var(--ui);color:#55627a;margin-top:1rem}
+.result{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:1.5rem;background:var(--card);padding:1.25rem;border-top:6px solid var(--ok)}
+.result.bad{border-top-color:var(--red)}
+.verdict{font-family:var(--ui);font-size:1.3rem;font-weight:700;color:var(--ok)}
+.bad .verdict{color:var(--red)}
+.src{font-family:var(--ui);font-size:1.15rem;color:#55627a;margin:.25rem 0 .75rem}
+.btn{font-family:var(--ui);font-size:1.3rem;font-weight:700;background:var(--red);color:#fff;border:0;padding:.6rem 1.6rem;cursor:pointer;border-radius:3px;margin-top:.5rem}
+.btn:hover,.btn:focus-visible{background:var(--ink);outline:none}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);margin-left:.5rem}
+.btn.alt:hover{background:var(--ink);color:#fff}
+.link{background:none;border:0;color:#fff;font:inherit;cursor:pointer;text-decoration:underline}
+.big{font-family:var(--ui);font-size:5rem;font-weight:700;line-height:1;color:var(--red)}
+.modes{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+.modes label{font-family:var(--ui);font-size:1.3rem;border:2px solid var(--line);padding:.3rem 1rem;cursor:pointer;background:var(--card);border-radius:3px}
+.modes input{position:absolute;opacity:0}
+.modes label:has(input:checked){border-color:var(--ink);background:var(--ink);color:#fff}
+.modes label:has(input:focus-visible){box-shadow:0 0 0 3px var(--brass)}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.opt{display:grid;grid-template-columns:90px 1fr;gap:.75rem;align-items:center;text-align:left}.opt .nm{margin:0}.result{grid-template-columns:1fr}h1{font-size:2.1rem}.quote{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<header><div class="bar"><b>Who said it?</b><span id="stat"></span></div></header>
+<main id="app"></main>
+<script>
+// Portraits: put files in ./presidents/<slug>.jpg (any missing one falls back to initials).
+const P={washington:"George Washington",adams:"John Adams",jefferson:"Thomas Jefferson",madison:"James Madison",jackson:"Andrew Jackson",grant:"Ulysses S. Grant",lincoln:"Abraham Lincoln","theodore-roosevelt":"Theodore Roosevelt",wilson:"Woodrow Wilson",coolidge:"Calvin Coolidge","franklin-roosevelt":"Franklin D. Roosevelt",truman:"Harry S. Truman",eisenhower:"Dwight D. Eisenhower",kennedy:"John F. Kennedy",johnson:"Lyndon B. Johnson",nixon:"Richard Nixon",ford:"Gerald Ford",carter:"Jimmy Carter",reagan:"Ronald Reagan","george-hw-bush":"George H. W. Bush",clinton:"Bill Clinton",obama:"Barack Obama"};
+// [slug, quote, source line, context]
+const Q=[
+["washington","To be prepared for war is one of the most effectual means of preserving peace.","First annual message to Congress, January 8, 1790","Washington argued that a young republic with no army worth mentioning invited trouble. He pressed Congress to fund a standing military and a domestic arms supply, on the theory that a country able to defend itself is less likely to be tested."],
+["adams","Facts are stubborn things.","Closing argument, Boston Massacre trial, December 1770","Adams said this years before becoming president, while defending the British soldiers charged after the Boston Massacre. He took the case because he believed everyone deserved a fair trial, even at real cost to his popularity. The soldiers were mostly acquitted."],
+["jefferson","I have sworn upon the altar of God eternal hostility against every form of tyranny over the mind of man.","Letter to Benjamin Rush, September 23, 1800","Jefferson wrote this in the middle of a bitter election campaign, when some New England clergy were denouncing him as an atheist. He was telling Rush that the attacks only strengthened his commitment to freedom of conscience. The inscription now runs around the Jefferson Memorial's dome."],
+["madison","If men were angels, no government would be necessary.","Federalist No. 51, 1788","Madison was making the case for the Constitution's checks and balances. Because people are not angels, he argued, power has to be divided so that ambition checks ambition and the government must first be made to control itself."],
+["jackson","It is to be regretted that the rich and powerful too often bend the acts of government to their selfish purposes.","Veto message on the Second Bank of the United States, July 10, 1832","Jackson vetoed the renewal of the national bank's charter, which he saw as a privileged institution serving wealthy insiders. The fight became the defining issue of his 1832 reelection campaign, which he won comfortably."],
+["grant","Let us have peace.","Letter accepting the Republican nomination, May 29, 1868","Grant closed his short acceptance letter with these words, and they became his campaign slogan. Three years after the Civil War, voters were tired of conflict, and the line neatly cast the war's winning general as the candidate of reconciliation."],
+["lincoln","Government of the people, by the people, for the people, shall not perish from the earth.","Gettysburg Address, November 19, 1863","Lincoln spoke for about two minutes at the dedication of a soldiers' cemetery, after a headline speaker had talked for two hours. The address recast the Civil War as a test of whether a democracy could survive."],
+["theodore-roosevelt","Speak softly and carry a big stick; you will go far.","Speech at the Minnesota State Fair, September 2, 1901","Roosevelt, then vice president, called it a West African proverb. Days later, McKinley was assassinated and Roosevelt became president. The phrase gave its name to his foreign policy, which paired quiet diplomacy with visible military strength."],
+["wilson","The world must be made safe for democracy.","Address to Congress asking for a declaration of war, April 2, 1917","After campaigning for reelection in 1916 on keeping America out of the war, Wilson asked Congress to enter World War I. This line framed the decision as a mission for democratic principles rather than a simple fight over shipping."],
+["coolidge","The chief business of the American people is business.","Address to the American Society of Newspaper Editors, January 17, 1925","This is usually quoted as proof that Coolidge worshipped commerce. In the full passage he went on to say that Americans are idealists and that business is only a means to an end. He still spoke warmly about it."],
+["franklin-roosevelt","The only thing we have to fear is fear itself.","First Inaugural Address, March 4, 1933","Roosevelt took office at the bottom of the Great Depression, with banks failing across the country. He used the speech to steady a frightened public before announcing his plans, and within days he had declared a national bank holiday."],
+["truman","The buck stops here.","Sign on his desk in the Oval Office, from 1945","The sign was made at a federal reformatory in Oklahoma and sent to Truman as a gift. It refers to the poker phrase \"passing the buck.\" In his 1953 farewell address he explained the idea: the president has to decide and can't pass the buck to anybody."],
+["eisenhower","Every gun that is made, every warship launched, every rocket fired signifies, in the final sense, a theft from those who hunger and are not fed.","\"Chance for Peace\" speech, April 16, 1953","A former five-star general said this a few weeks after Stalin's death, arguing that the arms race was costing the world schools, hospitals, and food. The speech is also called \"Cross of Iron,\" for the phrase \"humanity hanging from a cross of iron.\""],
+["kennedy","Ask not what your country can do for you; ask what you can do for your country.","Inaugural Address, January 20, 1961","Kennedy delivered this in bitter cold with snow still being cleared from the Capitol. The line became the best known of the speech, and it helped inspire public service efforts such as the Peace Corps, created two months later."],
+["johnson","We shall overcome.","Special message to Congress on voting rights, March 15, 1965","Johnson, a Southern president, adopted the anthem of the civil rights movement before a joint session of Congress. This came just over a week after the violence in Selma, Alabama, and the Voting Rights Act followed that August."],
+["nixon","I am not a crook.","Question-and-answer session with newspaper editors, Florida, November 17, 1973","Nixon said this while defending his personal finances, in the middle of the Watergate scandal. People remember it as a denial of Watergate itself, though he was talking about his taxes. He resigned nine months later."],
+["ford","Our long national nightmare is over.","Remarks on taking the oath of office, August 9, 1974","Ford spoke moments after Nixon's resignation, the first time a president had resigned. He was also the only person to serve as both vice president and president without being elected to either office by the national electorate."],
+["carter","It is a crisis of confidence.","Televised address on energy and national malaise, July 15, 1979","The speech is nicknamed the \"malaise speech,\" but Carter never used the word. He argued that the country's deepest problem was a loss of faith in itself, not just gas lines and inflation. His critics said it sounded like blaming the public."],
+["reagan","Mr. Gorbachev, tear down this wall!","Speech at the Brandenburg Gate, West Berlin, June 12, 1987","Reagan addressed Soviet leader Mikhail Gorbachev directly, standing at the Berlin Wall. Some of his own advisers and the State Department had tried to cut the line, thinking it too provocative. The wall came down in November 1989."],
+["george-hw-bush","Read my lips: no new taxes.","Republican National Convention acceptance speech, August 18, 1988","Bush made the pledge to win over conservatives who distrusted him. As president he signed a deficit-reduction deal in 1990 that raised taxes, and Democrats and primary challengers repeatedly used the promise against him in 1992."],
+["clinton","The era of big government is over.","State of the Union Address, January 23, 1996","Clinton said this after Republicans took Congress in 1994. In context he followed it by saying that government could not solve all our problems, but that we could not go back to a time of no responsibility. He signed welfare reform later that year."],
+["obama","Yes, we can.","New Hampshire primary night speech, January 8, 2008","Obama had just lost the New Hampshire primary to Hillary Clinton, and he used the moment to give the speech that defined his campaign. The refrain became a rallying cry, and the phrase was later turned into a viral music video."]
+];
+const $=s=>document.querySelector(s), app=$("#app"), stat=$("#stat");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const initials=n=>n.replace(/^(\w+) .*? ?(\w+)$/,"$1 $2").split(" ").map(w=>w[0]).join("");
+function pic(slug,cls){
+  const n=P[slug], i=initials(n);
+  return `<img class="pic ${cls||""}" src="presidents/${slug}.jpg" alt="${n}" onerror="this.outerHTML='<div class=\\'pic ph\\' role=\\'img\\' aria-label=\\'${n}\\'>${i}</div>'">`;
+}
+let G=null;
+function best(n){try{return localStorage.getItem("pqBest"+n)}catch(e){return null}}
+function saveBest(n,s){try{const b=+best(n)||0;if(s>b)localStorage.setItem("pqBest"+n,s)}catch(e){}}
+
+function home(){
+  G=null;stat.textContent="";
+  app.innerHTML=`<h1>Who said it?</h1>
+  <p>You get a quote and three presidents. Pick the one who said it, then read what was going on at the time.</p>
+  <div class="modes" role="radiogroup" aria-label="Number of quotes">
+    ${[5,10,20].map(n=>`<label><input type="radio" name="len" value="${n}" ${n==10?"checked":""}>${n} quotes</label>`).join("")}
+  </div>
+  <button class="btn" id="go">Start game</button>
+  <p class="hint" id="bests"></p>`;
+  const b=[5,10,20].map(n=>best(n)!=null?`${n} quotes: ${best(n)}/${n}`:null).filter(Boolean);
+  $("#bests").textContent=b.length?"Best scores. "+b.join(", "):"";
+  $("#go").onclick=()=>start(+document.querySelector("input[name=len]:checked").value);
+}
+function start(n){
+  G={n:Math.min(n,Q.length),i:0,score:0,answered:0,deck:shuffle(Q).slice(0,Math.min(n,Q.length)),locked:false};
+  ask();
+}
+function head(){stat.textContent=`Question ${Math.min(G.i+1,G.n)} of ${G.n}  |  Score ${G.score}`}
+function ask(){
+  const q=G.deck[G.i];G.q=q;G.locked=false;head();
+  const decoys=shuffle(Object.keys(P).filter(s=>s!==q[0])).slice(0,2);
+  G.opts=shuffle([q[0],...decoys]);
+  app.innerHTML=`<p class="quote">\u201C${q[1]}\u201D</p>
+  <div class="opts">${G.opts.map((s,k)=>`<button class="opt" data-s="${s}">${pic(s)}<div class="nm">${P[s]}</div></button>`).join("")}</div>
+  <p class="hint">Click a portrait, or press 1, 2, or 3. <button class="link" id="quit" style="color:var(--red)">End game</button></p>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.s));
+  $("#quit").onclick=finish;
+  app.querySelector(".opt").focus({preventScroll:true});
+}
+function answer(s){
+  if(G.locked)return;G.locked=true;G.answered++;
+  const q=G.q,ok=s===q[0];if(ok)G.score++;head();
+  const last=G.i+1>=G.n;
+  app.innerHTML=`<p class="quote">\u201C${q[1]}\u201D</p>
+  <div class="result ${ok?"":"bad"}">
+    <div>${pic(q[0])}</div>
+    <div>
+      <div class="verdict">${ok?"Correct.":"Not quite. You picked "+P[s]+"."}</div>
+      <h2>${P[q[0]]}</h2>
+      <div class="src">${q[2]}</div>
+      <p>${q[3]}</p>
+      <button class="btn" id="next">${last?"See my score":"Next quote"}</button>
+    </div>
+  </div>`;
+  $("#next").onclick=()=>{G.i++;G.i>=G.n?finish():ask()};
+  $("#next").focus({preventScroll:true});
+}
+function finish(){
+  const {score,answered,n}=G;
+  if(answered===n)saveBest(n,score);
+  stat.textContent="";
+  const pct=answered?Math.round(score/answered*100):0;
+  const msg=pct>=90?"You know your presidents.":pct>=60?"Respectable. Nobody got impeached.":pct>=30?"Roughly what guessing gets you.":"Dust off a history book.";
+  app.innerHTML=`<h1>Final score</h1>
+  <div class="big">${score}/${answered}</div>
+  <p>${pct}% correct. ${msg}${answered<n?" (You ended the game early.)":""}</p>
+  <button class="btn" id="again">Play again</button><button class="btn alt" id="menu">Change length</button>`;
+  $("#again").onclick=()=>start(n);$("#menu").onclick=home;
+}
+document.addEventListener("keydown",e=>{
+  if(!G||G.locked===undefined)return;
+  if(!G.locked&&["1","2","3"].includes(e.key)&&G.opts){answer(G.opts[+e.key-1])}
+});
+home();
+</script>
+</body>
+</html>
