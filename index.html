@@ -1,22 +1,112 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>TheGreatGeno.</title>
-  <link rel="icon" type="image/png" href="/favicon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TheGreatGeno's webpage</title>
 <style>
-h1 {text-align: center;}
-p {text-align: center;}
-div {text-align: center;}
+  :root {
+    --paper: #eeece4;
+    --ink: #151515;
+    --muted: #4a4a46;
+    --rule: #151515;
+    --link: #151515;
+    --link-hover: #9b1c1c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--paper); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.3rem;
+    line-height: 1.6;
+    background: var(--paper);
+  }
+
+  main {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    border-top: 6px double var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 1.6rem 0 1.4rem;
+    margin-bottom: 0.25rem;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: clamp(2.1rem, 7vw, 3.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .lead {
+    text-align: center;
+    font-style: italic;
+    font-size: 1.35rem;
+    color: var(--muted);
+    margin: 0;
+    padding: 0.7rem 0;
+    border-bottom: 3px double var(--rule);
+  }
+
+  .story {
+    max-width: 34rem;
+    margin: 2.5rem auto 0;
+  }
+
+  .story p {
+    margin: 0 0 1.4rem;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .story p + p {
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  a:hover { color: var(--link-hover); }
+
+  a:focus-visible {
+    outline: 2px solid var(--link-hover);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 480px) {
+    body { font-size: 1.15rem; }
+    .story p { text-align: left; }
+  }
 </style>
 </head>
 <body>
+  <main>
+    <header>
+      <h1>Welcome to TheGreatGeno's webpage.</h1>
+    </header>
+    <p class="lead">There's nothing to see here yet.</p>
 
-</br>
-</br>
-<h1><strong></strong>Welcome to TheGreatGeno's webpage.</strong></h1>
-<p>There's nothing to see here yet.</p>
-<div>If you'd like, I created <a href="https://thegreatgeno.github.io/TheGreatGenoReader" target="_blank">a crappy RSS feed</a>.  It will get better eventually.  Maybe.  Maybe it won't.</br>
-</br>
-<div>I also have a fun <a href="http://thegreatgeno.com/presquotes">Presidential Quote Game</a>.  Could <i>you</i> pass the civics test?
-</div>
+    <div class="story">
+      <p>If you'd like, I created <a href="https://reader.thegreatgeno.com/">a crappy RSS feed</a>. It will get better eventually. Maybe. Maybe it won't.</p>
+      <p>I also have a fun <a href="presidential-quote-game/">Presidential Quote Game</a>. Could <em>you</em> pass the civics test?</p>
+    </div>
+  </main>
 </body>
 </html>
